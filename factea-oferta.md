@@ -71,7 +71,7 @@ Antes de empezar, Factea elige entre **3 estilos de video** adaptados a su marca
 
 | | |
 |---|---|
-| **600 €/mes + IVA** | 20 videos y todo lo incluido arriba (30 € por video) |
+| **420 €/mes + IVA** | 20 videos y todo lo incluido arriba (21 € por video) |
 | **Sin permanencia** | Contratación mensual; se cancela avisando con 30 días |
 | **Pago** | Por adelantado, al inicio de cada mes |
 
