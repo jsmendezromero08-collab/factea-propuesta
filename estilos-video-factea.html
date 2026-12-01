@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factea · Elige el estilo de tus videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#155dfc; --blue-2:#2b7fff; --blue-soft:#e8efff;
+  --ink:#0f172b; --slate:#62748e; --line:#e2e8f0;
+  --green:#00a63e; --red:#e7000b;
+  --page:#f5f7fb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- page ---------- */
+.top{max-width:1180px;margin:0 auto;padding:40px 24px 8px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo-ico{width:34px;height:34px;border-radius:9px;background:var(--blue);display:grid;place-items:center}
+.logo-ico svg{width:22px;height:22px;stroke:#fff}
+.logo-txt{font-weight:900;letter-spacing:-.04em;text-transform:uppercase;font-size:22px}
+.by{font-size:13px;color:var(--slate)}
+.hero{max-width:1180px;margin:0 auto;padding:28px 24px 8px}
+.kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);padding:6px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);font-weight:900;letter-spacing:-.035em;line-height:1.05;margin:16px 0 12px}
+.hero h1 span{color:var(--blue)}
+.hero p{max-width:680px;color:var(--slate);font-size:17px;line-height:1.55}
+.script{max-width:1180px;margin:20px auto 0;padding:0 24px}
+.script details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.script summary{cursor:pointer;font-weight:700;font-size:14px}
+.script ol{margin:12px 0 2px 20px;color:var(--slate);font-size:14px;line-height:1.8}
+
+.grid{max-width:1180px;margin:0 auto;padding:28px 24px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px;transition:border-color .2s, box-shadow .2s}
+.card.chosen{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline}
+.num{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.card h2{font-size:24px;font-weight:900;letter-spacing:-.03em;margin-top:4px}
+.card .desc{color:var(--slate);font-size:14.5px;line-height:1.55}
+.meta{display:grid;gap:8px;font-size:13.5px}
+.meta div{display:flex;gap:8px;line-height:1.45}
+.meta b{min-width:86px;font-weight:700}
+.meta span{color:var(--slate)}
+.actions{display:flex;gap:8px;margin-top:auto}
+.btn{flex:1;font:inherit;font-weight:700;font-size:14px;border-radius:12px;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:hover{filter:brightness(.97)}
+.foot{max-width:1180px;margin:0 auto;padding:0 24px 48px;color:var(--slate);font-size:13px;line-height:1.6}
+
+/* ---------- phone frame ---------- */
+.stage{display:flex;justify-content:center}
+.frame{width:288px;height:512px;border-radius:30px;overflow:hidden;position:relative;box-shadow:0 18px 40px -18px rgba(15,23,43,.45),0 0 0 6px #0f172b}
+.phone{width:360px;height:640px;transform:scale(.8);transform-origin:0 0;position:absolute;inset:0;overflow:hidden}
+.progress{position:absolute;left:0;bottom:0;height:3px;background:var(--blue);z-index:50;width:0}
+
+/* timeline primitives */
+.phone [data-t]{opacity:0;transform:translateY(14px);transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1)}
+.phone [data-t].on{opacity:1;transform:none}
+.phone .scene[data-t]{position:absolute;inset:0;transform:none}
+.phone .pop[data-t]{transform:scale(.85)}
+.phone .pop[data-t].on{transform:scale(1)}
+.phone .left[data-t]{transform:translateX(-18px)}
+.phone .left[data-t].on{transform:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* =====================================================
+   ESTILO 1 · TARJETAS (ref: tutorial Claude Code)
+   ===================================================== */
+.s1{background:#fff;color:var(--ink)}
+.s1 .grid-bg{position:absolute;inset:0;background-image:radial-gradient(#dbe3f0 1px,transparent 1px);background-size:18px 18px;opacity:.7}
+.s1 .chips{position:absolute;top:48px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5}
+.s1 .chip{font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:999px;color:#90a1b9}
+.s1 .chip.act{background:var(--blue);color:#fff}
+.s1 .eyebrow{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:15px;color:var(--slate)}
+.s1 .title{position:absolute;top:104px;left:0;right:0;text-align:center;font-size:40px;font-weight:900;letter-spacing:-.04em;font-style:italic;color:var(--blue)}
+.s1 .big{position:absolute;top:150px;left:0;right:0;text-align:center;font-size:74px;font-weight:900;letter-spacing:-.05em}
+.s1 .bolt{position:absolute;left:50%;top:290px;margin-left:-38px;width:76px;height:76px;border-radius:20px;background:var(--blue);display:grid;place-items:center;animation:bob 1.6s ease-in-out infinite}
+.s1 .bolt svg{width:44px;height:44px;stroke:#fff}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.s1 .tagrow{position:absolute;top:255px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.s1 .tag{font-size:12px;font-weight:600;background:var(--blue-soft);color:var(--blue);padding:6px 10px;border-radius:8px}
+.s1 .vs{position:absolute;top:150px;left:30px;right:30px;display:grid;gap:12px}
+.s1 .vsrow{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;background:#fff}
+.s1 .vsrow small{display:block;font-weight:500;color:var(--slate);font-size:12px;margin-top:3px}
+.s1 .vsrow.no{color:#90a1b9;text-decoration:line-through}
+.s1 .vsrow.yes{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.s1 .x{font-size:20px;color:var(--red);text-decoration:none}
+.s1 .ok{font-size:20px;color:var(--blue)}
+.s1 .doc{position:absolute;top:160px;left:26px;right:26px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 30px -16px rgba(15,23,43,.25)}
+.s1 .doc-h{display:flex;justify-content:space-between;font-size:10px;color:#90a1b9;margin-bottom:12px}
+.s1 .doc-t{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.s1 .line{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:9px 0;border-top:1px dashed var(--line)}
+.s1 .line .ck{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:var(--blue);color:#fff;font-size:10px;margin-right:8px}
+.s1 .line .neg{color:var(--red);font-weight:700}
+.s1 .line.total{border-top:2px solid var(--ink);font-weight:900;font-size:18px}
+.s1 .line.total .v{color:var(--blue)}
+.s1 .perks{position:absolute;top:410px;left:26px;right:26px;display:grid;gap:8px}
+.s1 .perk{font-size:13px;font-weight:600;background:var(--blue-soft);color:var(--blue);padding:8px 12px;border-radius:10px}
+.s1 .end{position:absolute;inset:0;background:var(--blue);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.s1 .end h3{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.s1 .end .kw{background:#fff;color:var(--ink);font-weight:900;font-size:40px;letter-spacing:-.03em;padding:6px 22px;border-radius:14px}
+.s1 .end .small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.s1 .subs{position:absolute;left:0;right:0;bottom:88px;height:40px;z-index:20}
+.s1 .sub{position:absolute;left:50%;transform:translateX(-50%) translateY(8px)!important;white-space:nowrap;background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:8px 14px;border-radius:10px}
+.s1 .sub.on{transform:translateX(-50%)!important}
+.s1 .sub em{font-style:normal;color:#8ec5ff}
+.s1.ending .sub{background:#fff;color:var(--ink)}
+.s1.ending .sub em{color:var(--blue)}
+
+/* =====================================================
+   ESTILO 2 · DINERO REAL (ref: nómina / billetes)
+   ===================================================== */
+.s2{background:#0a0d14;color:#fff}
+.s2 .kin{position:absolute;top:70px;left:0;right:0;height:80px;text-align:center}
+.s2 .kin > div{position:absolute;left:0;right:0;font-size:26px;font-weight:500;color:#9aa3b5;letter-spacing:-.02em;line-height:1.25}
+.s2 .kin b{color:#fff;font-weight:800}
+.s2 .hl{color:#fff;font-weight:800;border:2px solid var(--blue-2);padding:0 5px;border-radius:4px;position:relative}
+.s2 .hl::before,.s2 .hl::after{content:"";position:absolute;width:6px;height:6px;background:var(--blue-2);border-radius:50%}
+.s2 .hl::before{top:-4px;left:-4px}.s2 .hl::after{bottom:-4px;right:-4px}
+.s2 .foot2{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:10px;color:#4b5567}
+/* bills */
+.s2 .stack{position:absolute;left:50%;top:200px;width:200px;margin-left:-100px;height:220px}
+.s2 .bill{position:absolute;left:0;width:200px;height:96px;border-radius:6px;background:linear-gradient(135deg,#8fd18a,#d6efc3 55%,#7cc077);border:1px solid #5d9f59;box-shadow:0 2px 0 #3e7a3b;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:900;color:#2f6a2c;font-size:34px}
+.s2 .bill small{font-size:10px;font-weight:700;letter-spacing:.1em}
+.s2 .stack-lbl{position:absolute;top:440px;left:0;right:0;text-align:center}
+.s2 .stack-lbl .v{font-size:40px;font-weight:900;letter-spacing:-.03em}
+.s2 .stack-lbl .l{font-size:12px;color:#9aa3b5}
+/* doc */
+.s2 .paper{position:absolute;top:180px;left:34px;right:34px;background:#f4f1e8;color:#222;border-radius:4px;padding:18px 18px 14px;font-family:"JetBrains Mono",monospace;font-size:11.5px;box-shadow:0 30px 60px -20px #000}
+.s2 .paper h4{font-family:Inter;font-size:13px;font-weight:800;text-align:center;letter-spacing:.06em;margin-bottom:12px}
+.s2 .paper .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #bbb}
+.s2 .paper .r .m{padding:1px 6px;border-radius:2px;transition:background .3s .2s,color .3s .2s}
+.s2 .paper .r.on .m.red{background:#ffc9c9;color:#c10007;font-weight:700}
+.s2 .paper .r.tot{font-weight:700;border-bottom:none;border-top:1.5px solid #222;margin-top:4px}
+.s2 .stamp{position:absolute;top:230px;left:50%;margin-left:-90px;width:180px;border:4px solid var(--red);color:var(--red);font-weight:900;font-size:30px;text-align:center;padding:6px;border-radius:8px;transform:rotate(-12deg) scale(1.4)!important;letter-spacing:.04em;background:rgba(10,13,20,.3)}
+.s2 .stamp.on{transform:rotate(-12deg) scale(1)!important}
+.s2 .paper.alta{top:190px}
+/* bank phone */
+.s2 .mini{position:absolute;top:180px;left:50%;margin-left:-105px;width:210px;height:380px;border-radius:30px;background:#fff;color:var(--ink);border:6px solid #1f2633;padding:22px 14px;font-size:11px}
+.s2 .mini .bar{display:flex;justify-content:space-between;font-size:10px;font-weight:600;margin-bottom:16px}
+.s2 .mini .lbl{color:var(--slate);font-size:10px}
+.s2 .mini .amt{font-size:28px;font-weight:900;letter-spacing:-.03em;color:var(--green);margin:4px 0 2px}
+.s2 .mini .mv{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.s2 .mini .mvr{display:flex;justify-content:space-between}
+.s2 .mini .mvr b{font-weight:700}
+.s2 .mini .pill{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:6px;padding:3px 6px;margin-top:6px}
+/* cta */
+.s2 .wa{position:absolute;top:200px;left:30px;right:30px;display:grid;gap:10px}
+.s2 .bub{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.35}
+.s2 .bub.me{justify-self:end;background:#155dfc;color:#fff;border-bottom-right-radius:4px;font-weight:800;font-size:22px;letter-spacing:.02em}
+.s2 .bub.them{background:#1b2230;color:#e5e9f0;border-bottom-left-radius:4px}
+.s2 .endlogo{position:absolute;bottom:70px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px}
+.s2 .endlogo .logo-txt{color:#fff;font-size:20px}
+
+/* =====================================================
+   ESTILO 3 · INFORME EDITORIAL (ref: La Carta Bursátil)
+   ===================================================== */
+.s3{background:radial-gradient(120% 70% at 50% 40%,#1b2540 0%,#0b1020 55%,#05070d 100%);color:#e9edf5}
+.s3 .hdr{position:absolute;top:44px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a96ad;z-index:5}
+.s3 .hdr .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue-2);margin-right:6px;vertical-align:middle}
+.s3 .hdr .mk{display:flex;align-items:center;gap:5px;font-weight:900;color:#fff;font-size:13px;letter-spacing:-.03em}
+.s3 .hdr .mk i{width:16px;height:16px;border-radius:4px;background:var(--blue);display:grid;place-items:center}
+.s3 .hdr .mk i svg{width:10px;height:10px;stroke:#fff}
+.s3 .cap{position:absolute;left:0;right:0;bottom:66px;height:22px;text-align:center;font-size:15px;color:#d5dbe6}
+.s3 .cap > div{position:absolute;left:0;right:0}
+.s3 .small-caps{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a96ad;text-align:center}
+.s3 .huge{font-size:76px;font-weight:800;letter-spacing:-.05em;text-align:center;text-shadow:0 0 40px rgba(43,127,255,.55),0 0 2px #fff}
+.s3 .center{position:absolute;left:0;right:0;top:170px;display:grid;gap:10px;justify-items:center}
+.s3 .pillw{background:#f4f6fb;color:#0b1020;font-weight:700;font-size:12px;padding:6px 12px;border-radius:999px;box-shadow:0 0 30px rgba(255,255,255,.25)}
+.s3 .cmp{position:absolute;top:150px;left:26px;right:26px}
+.s3 .cmp h5{font-size:16px;font-weight:700;margin-bottom:4px}
+.s3 .cmp p{font-size:10px;color:#8a96ad;margin-bottom:16px}
+.s3 .opt{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:10px;border:1px solid #26304a;margin-bottom:10px;font-size:13px}
+.s3 .opt .v{font-weight:800;font-size:18px}
+.s3 .opt.best{border-color:var(--blue-2);background:rgba(21,93,252,.12);box-shadow:0 0 24px rgba(43,127,255,.25)}
+.s3 table{position:absolute;top:150px;left:22px;right:22px;width:calc(100% - 44px);border-collapse:collapse;font-size:12.5px}
+.s3 caption{text-align:left;font-size:16px;font-weight:700;margin-bottom:4px;color:#fff}
+.s3 .tsub{position:absolute;top:174px;left:22px;font-size:10px;color:#8a96ad}
+.s3 th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a96ad;text-align:left;padding:28px 6px 8px;border-bottom:1px solid #26304a}
+.s3 td{padding:11px 6px;border-bottom:1px solid #1c2438}
+.s3 td:last-child,.s3 th:last-child{text-align:right}
+.s3 tr[data-t]{transform:none}
+.s3 .colhl{position:absolute;top:196px;right:18px;width:104px;height:230px;border:1.5px solid #e9edf5;border-radius:8px;box-shadow:0 0 18px rgba(255,255,255,.15)}
+.s3 .neg{color:#ff8a8a}
+.s3 .tot td{font-weight:800;font-size:15px;color:#fff;border-bottom:none}
+.s3 .donut{position:absolute;top:150px;left:50%;margin-left:-100px;width:200px;height:200px}
+.s3 .donut circle{fill:none;stroke-width:14}
+.s3 .donut .bg{stroke:#1f2840}
+.s3 .donut .fg{stroke:#cfd8ea;stroke-linecap:round;stroke-dasharray:0 600;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1) .2s;transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 8px rgba(207,216,234,.5))}
+.s3 .donut.on .fg{stroke-dasharray:420.5 600}
+.s3 .dn-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.s3 .dn-in .p{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.s3 .dn-in .l{font-size:9px;color:#8a96ad;letter-spacing:.1em;text-transform:uppercase}
+.s3 .dn-below{position:absolute;top:372px;left:0;right:0;text-align:center}
+.s3 .dn-below .v{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.s3 .dn-below .l{font-size:11px;color:#8a96ad;margin-top:2px}
+.s3 .endc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.s3 .endc .lg{display:flex;align-items:center;gap:10px}
+.s3 .endc .lg .logo-ico{width:42px;height:42px;border-radius:11px}
+.s3 .endc .lg .logo-ico svg{width:26px;height:26px}
+.s3 .endc .lg .logo-txt{font-size:34px;color:#fff}
+.s3 .endc .t1{font-size:11px;color:#8a96ad;margin-top:4px}
+.s3 .endc .t2{font-size:13px;font-weight:700}
+.s3 .endc .t2 span{color:#8ec5ff}
+
+@media (prefers-reduced-motion: reduce){ .s1 .bolt{animation:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="4"/></svg></div>
+    <div class="logo-txt">Factea</div>
+  </div>
+  <div class="by">Propuesta de contenido · diciembre 2026</div>
+</header>
+
+<section class="hero">
+  <span class="kicker">Paso 1 · Estilo visual</span>
+  <h1>Elige el estilo de <span>tus videos</span></h1>
+  <p>El mismo guion contado de tres formas. Mira las tres previews y elige la que mejor representa a Factea. Las previews duran 16 segundos; los videos finales durarán entre 20 y 40, con voz en off.</p>
+</section>
+
+<section class="script">
+  <details>
+    <summary>Ver el guion de la preview</summary>
+    <ol>
+      <li>“Te pagan 2.500 € por un proyecto puntual…”</li>
+      <li>“…pero no eres autónomo.”</li>
+      <li>“Primero, IRPF. Luego, Seguridad Social. Y la comisión de Factea.”</li>
+      <li>“Te llegan 1.817,50 € en 24-48 h.”</li>
+      <li>“Escríbenos FACTURA por WhatsApp.”</li>
+    </ol>
+  </details>
+</section>
+
+<main class="grid">
+
+  <!-- ================= ESTILO 1 ================= -->
+  <article class="card" id="c1">
+    <div class="card-head"><div><div class="num">Estilo 1</div><h2>Tarjetas</h2></div></div>
+    <div class="stage"><div class="frame"><div class="phone s1" data-phone>
+      <div class="grid-bg"></div>
+
+      <div class="chips" data-t="5.5,13.5">
+        <span class="chip" data-chip="5.5,7">01 IRPF</span>
+        <span class="chip" data-chip="7,8.5">02 Seg. Social</span>
+        <span class="chip" data-chip="8.5,10.5">03 Comisión</span>
+        <span class="chip" data-chip="10.5,13.5">04 Neto</span>
+      </div>
+
+      <div class="scene" data-t="0,3">
+        <div class="eyebrow" data-t="0.1,3">Te pagan</div>
+        <div class="big pop" data-t="0.2,3"><span data-count="0,2500,0.2,1.2">0</span> €</div>
+        <div class="tagrow" data-t="0.9,3"><span class="tag">🎧 Boda</span><span class="tag">3 días</span><span class="tag">Proyecto puntual</span></div>
+        <div class="bolt pop" data-t="1.2,3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="4"/></svg></div>
+      </div>
+
+      <div class="scene" data-t="3,5.5">
+        <div class="eyebrow" data-t="3,5.5">Pero…</div>
+        <div class="title" data-t="3.1,5.5">no eres autónomo</div>
+        <div class="vs">
+          <div class="vsrow no left" data-t="3.6,5.5"><div>Alta de autónomo<small>Cuota fija cada mes</small></div><span class="x">✕</span></div>
+          <div class="vsrow yes left" data-t="4.2,5.5"><div>Factea<small>0 €/mes · solo cuando facturas</small></div><span class="ok">✓</span></div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="5.5,13.5">
+        <div class="doc" data-t="5.6,13.5">
+          <div class="doc-h mono"><span>▣ proyecto-boda.md</span><span>FACTURA</span></div>
+          <div class="doc-t">Tu proyecto</div>
+          <div class="line"><span>Bruto</span><b>2.500,00 €</b></div>
+          <div class="line left" data-t="5.9,13.5"><span><i class="ck">✓</i>IRPF 15 %</span><span class="neg">−375,00 €</span></div>
+          <div class="line left" data-t="7.2,13.5"><span><i class="ck">✓</i>Seguridad Social</span><span class="neg">−182,50 €</span></div>
+          <div class="line left" data-t="8.7,13.5"><span><i class="ck">✓</i>Comisión Factea 5 %</span><span class="neg">−125,00 €</span></div>
+          <div class="line total" data-t="10.5,13.5"><span>Recibes</span><span class="v"><span data-count="2500,1817.5,10.6,1.4,2">2.500,00</span> €</span></div>
+        </div>
+        <div class="perks">
+          <div class="perk left" data-t="11.2,13.5">⚡ En tu cuenta en 24-48 h</div>
+          <div class="perk left" data-t="11.7,13.5">🛡️ Cotizas para paro y jubilación</div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="13.5,16.2">
+        <div class="end">
+          <div class="small" data-t="13.6,16.2">¿Tienes un proyecto?</div>
+          <h3 data-t="13.7,16.2">Escríbenos<br>por WhatsApp</h3>
+          <div class="kw pop" data-t="14.1,16.2">FACTURA</div>
+          <div class="small" data-t="14.5,16.2">Factea · Factura sin ser autónomo</div>
+        </div>
+      </div>
+
+      <div class="subs">
+        <div class="sub" data-t="0,1.5">Te pagan <em>2.500 €</em></div>
+        <div class="sub" data-t="1.5,3">por un proyecto <em>puntual</em></div>
+        <div class="sub" data-t="3,5.5">pero no eres <em>autónomo.</em></div>
+        <div class="sub" data-t="5.5,7">Primero, <em>IRPF:</em></div>
+        <div class="sub" data-t="7,8.5">luego <em>Seguridad Social</em></div>
+        <div class="sub" data-t="8.5,10.5">y la comisión de <em>Factea.</em></div>
+        <div class="sub" data-t="10.5,13.5">Te llegan <em>1.817,50 €</em></div>
+        <div class="sub" data-t="13.5,16.2">Escríbenos <em>FACTURA</em></div>
+      </div>
+      <div class="progress"></div>
+    </div></div></div>
+    <p class="desc">Interfaz limpia tipo Notion: tarjetas, checklists que se marcan y subtítulos en pastilla. Fondo blanco y azul Factea, igual que la web.</p>
+    <div class="meta">
+      <div><b>Ideal para</b><span>Explicar procesos paso a paso, tips y glosario fiscal.</span></div>
+      <div><b>Sensación</b><span>Clara, ordenada, de producto digital.</span></div>
+      <div><b>Referencia</b><span>Tutorial con tarjetas de UI y subtítulos en pastilla.</span></div>
+    </div>
+    <div class="actions"><button class="btn" data-replay>↺ Repetir</button><button class="btn primary" data-choose>Elegir este</button></div>
+  </article>
+
+  <!-- ================= ESTILO 2 ================= -->
+  <article class="card" id="c2">
+    <div class="card-head"><div><div class="num">Estilo 2</div><h2>Dinero real</h2></div></div>
+    <div class="stage"><div class="frame"><div class="phone s2" data-phone>
+      <div class="kin">
+        <div data-t="0,1.5">Te pagan <span class="hl">2.500 €</span></div>
+        <div data-t="1.5,3">por un proyecto <b>puntual</b></div>
+        <div data-t="3,5.5">pero no eres <b>autónomo.</b></div>
+        <div data-t="5.5,7">te retienen <span class="hl">375 €</span><br>de <b>IRPF</b></div>
+        <div data-t="7,8.5"><span class="hl">182,50 €</span> de<br><b>Seguridad Social</b></div>
+        <div data-t="8.5,10.5">y <span class="hl">125 €</span> de<br><b>comisión</b></div>
+        <div data-t="10.5,13.5">y a tu cuenta<br>llegan <span class="hl">1.817,50.</span></div>
+        <div data-t="13.5,16.2">Escríbenos <b>FACTURA</b></div>
+      </div>
+
+      <div class="scene" data-t="0,3">
+        <div class="stack" id="stack"></div>
+        <div class="stack-lbl" data-t="1,3"><div class="v">2.500 €</div><div class="l">bruto · boda · 3 días</div></div>
+      </div>
+
+      <div class="scene" data-t="3,5.5">
+        <div class="paper alta" data-t="3.1,5.5">
+          <h4>ALTA EN RÉGIMEN DE AUTÓNOMOS</h4>
+          <div class="r"><span>Cuota mensual</span><span>cada mes</span></div>
+          <div class="r"><span>Gestoría</span><span>cada mes</span></div>
+          <div class="r"><span>Modelo 303 (IVA)</span><span>trimestral</span></div>
+          <div class="r"><span>Modelo 130 (IRPF)</span><span>trimestral</span></div>
+          <div class="r"><span>Facturas este mes</span><span>1</span></div>
+        </div>
+        <div class="stamp" data-t="4,5.5">NO HACE FALTA</div>
+      </div>
+
+      <div class="scene" data-t="5.5,10.5">
+        <div class="paper" data-t="5.5,10.5">
+          <h4>FACTURA · PROYECTO BODA</h4>
+          <div class="r"><span>Base imponible</span><span class="m">2.500,00</span></div>
+          <div class="r" data-t="5.8,10.5"><span>Retención IRPF 15 %</span><span class="m red">−375,00</span></div>
+          <div class="r" data-t="7.1,10.5"><span>Cuota Seg. Social</span><span class="m red">−182,50</span></div>
+          <div class="r" data-t="8.6,10.5"><span>Comisión Factea 5 %</span><span class="m red">−125,00</span></div>
+          <div class="r tot"><span>Líquido a percibir</span><span>1.817,50</span></div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="10.5,13.5">
+        <div class="mini pop" data-t="10.5,13.5">
+          <div class="bar"><span>10:24</span><span>●●● 🔋</span></div>
+          <div class="lbl">Transferencia recibida</div>
+          <div class="amt">+<span data-count="0,1817.5,10.7,1.3,2">0</span> €</div>
+          <div class="lbl">FACTEA · Proyecto boda</div>
+          <span class="pill">⚡ 24-48 h</span>
+          <div class="mv">
+            <div class="lbl">Movimientos</div>
+            <div class="mvr"><span>Factea</span><b style="color:var(--green)">+1.817,50</b></div>
+            <div class="mvr"><span>Spotify</span><b>−10,99</b></div>
+            <div class="mvr"><span>Mercadona</span><b>−42,30</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="13.5,16.2">
+        <div class="wa">
+          <div class="bub me pop" data-t="13.8,16.2">FACTURA</div>
+          <div class="bub them left" data-t="14.6,16.2">¡Hola! Cuéntanos tu proyecto y te calculamos el neto 👋</div>
+        </div>
+        <div class="endlogo" data-t="14.2,16.2"><div class="logo-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="4"/></svg></div><div class="logo-txt">Factea</div></div>
+      </div>
+
+      <div class="foot2">Ejemplo · España 2026 · cifras aproximadas</div>
+      <div class="progress"></div>
+    </div></div></div>
+    <p class="desc">Objetos reales en pantalla: billetes, la factura con los descuentos marcados en rojo y la transferencia llegando al móvil. Texto cinético arriba con la cifra resaltada.</p>
+    <div class="meta">
+      <div><b>Ideal para</b><span>Comparativas con números: cuánto te queda, autónomo vs Factea.</span></div>
+      <div><b>Sensación</b><span>Tangible, directa, muy “guardable”.</span></div>
+      <div><b>Referencia</b><span>Video de nómina con billetes y documentos.</span></div>
+    </div>
+    <div class="actions"><button class="btn" data-replay>↺ Repetir</button><button class="btn primary" data-choose>Elegir este</button></div>
+  </article>
+
+  <!-- ================= ESTILO 3 ================= -->
+  <article class="card" id="c3">
+    <div class="card-head"><div><div class="num">Estilo 3</div><h2>Informe editorial</h2></div></div>
+    <div class="stage"><div class="frame"><div class="phone s3" data-phone>
+      <div class="hdr"><span><i class="dot"></i>Factea · Lo que te llega de verdad</span><span class="mk"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="4"/></svg></i>FACTEA</span></div>
+
+      <div class="scene" data-t="0,3">
+        <div class="center">
+          <div class="small-caps" data-t="0.1,3">Un proyecto puntual · 3 días</div>
+          <div class="huge pop" data-t="0.3,3"><span data-count="0,2500,0.3,1.3">0</span> €</div>
+          <div class="pillw" data-t="1.2,3">Presupuesto bruto, sin IVA</div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="3,5.5">
+        <div class="cmp">
+          <h5 data-t="3.1,5.5">¿Cómo lo facturas?</h5>
+          <p data-t="3.2,5.5">Sin darte de alta como autónomo</p>
+          <div class="opt left" data-t="3.5,5.5"><span>Alta de autónomo</span><span class="v" style="color:#8a96ad">cuota/mes</span></div>
+          <div class="opt best left" data-t="4.1,5.5"><span>Factea</span><span class="v">0 €/mes</span></div>
+        </div>
+      </div>
+
+      <div class="scene" data-t="5.5,10.5">
+        <table>
+          <caption data-t="5.5,10.5">El desglose, línea a línea</caption>
+          <thead data-t="5.6,10.5"><tr><th>Concepto</th><th>Importe</th></tr></thead>
+          <tbody>
+            <tr data-t="5.7,10.5"><td>Presupuesto bruto</td><td>2.500,00 €</td></tr>
+            <tr data-t="6,10.5"><td>Retención IRPF (15 %)</td><td class="neg">−375,00 €</td></tr>
+            <tr data-t="7.2,10.5"><td>Cuota Seg. Social</td><td class="neg">−182,50 €</td></tr>
+            <tr data-t="8.7,10.5"><td>Comisión Factea (5 %)</td><td class="neg">−125,00 €</td></tr>
+            <tr class="tot" data-t="9.6,10.5"><td>Neto</td><td>1.817,50 €</td></tr>
+          </tbody>
+        </table>
+        <div class="colhl pop" data-t="6.3,10.5"></div>
+      </div>
+
+      <div class="scene" data-t="10.5,13.5">
+        <div class="donut" data-t="10.5,13.5">
+          <svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" cx="100" cy="100" r="92"/></svg>
+          <div class="dn-in"><div class="p"><span data-count="0,72.7,10.7,1.4,1">0</span> %</div><div class="l">llega a tu cuenta</div></div>
+        </div>
+        <div class="dn-below" data-t="11,13.5"><div class="v">1.817,50 €</div><div class="l">en 24-48 h tras terminar el trabajo</div></div>
+      </div>
+
+      <div class="scene" data-t="13.5,16.2">
+        <div class="endc">
+          <div class="lg pop" data-t="13.6,16.2"><div class="logo-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="4"/></svg></div><div class="logo-txt">Factea</div></div>
+          <div class="t1" data-t="14,16.2">Información, no asesoramiento fiscal personalizado.</div>
+          <div class="t2" data-t="14.3,16.2">Escríbenos <span>FACTURA</span> por WhatsApp</div>
+        </div>
+      </div>
+
+      <div class="cap">
+        <div data-t="0,1.5">te pagan 2.500 €</div>
+        <div data-t="1.5,3">por un proyecto puntual</div>
+        <div data-t="3,5.5">pero no eres autónomo</div>
+        <div data-t="5.5,7">primero, IRPF</div>
+        <div data-t="7,8.5">luego Seguridad Social</div>
+        <div data-t="8.5,10.5">y la comisión de Factea</div>
+        <div data-t="10.5,13.5">te llegan 1.817,50 €</div>
+        <div data-t="13.5,16.2">escríbenos por WhatsApp</div>
+      </div>
+      <div class="progress"></div>
+    </div></div></div>
+    <p class="desc">Tono de informe financiero: fondo oscuro con viñeta, cifras con brillo, tablas con la columna resaltada y gráficos. Cabecera fija con la marca.</p>
+    <div class="meta">
+      <div><b>Ideal para</b><span>Datos, mitos fiscales y noticias (cambios de cuotas, renta).</span></div>
+      <div><b>Sensación</b><span>Seria, experta, de autoridad.</span></div>
+      <div><b>Referencia</b><span>Video financiero editorial con tablas y gráficos.</span></div>
+    </div>
+    <div class="actions"><button class="btn" data-replay>↺ Repetir</button><button class="btn primary" data-choose>Elegir este</button></div>
+  </article>
+
+</main>
+
+<p class="foot">Las previews son maquetas animadas para elegir dirección visual: los videos finales se producen con ilustración, voz en off IA y subtítulos. Cifras del ejemplo tomadas de la calculadora de facteaapp.com (contrato de 3 días); se validan con Factea antes de publicar.</p>
+
+<script>
+const DUR = 16200;
+const fmt = (v, dec) => v.toLocaleString('es-ES', {minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always'});
+
+// build bill stack for style 2
+(function(){
+  const s = document.getElementById('stack');
+  for (let i = 0; i < 25; i++) {
+    const b = document.createElement('div');
+    b.className = 'bill';
+    b.style.top = (110 - i * 4.4) + 'px';
+    b.style.transition = 'opacity .25s, transform .35s';
+    b.dataset.bill = (0.15 + i * 0.045).toFixed(3);
+    b.innerHTML = '<span>100</span><small>EURO</small>';
+    s.appendChild(b);
+  }
+})();
+
+function run(phone){
+  const els = [...phone.querySelectorAll('[data-t]')].map(el => {
+    const [a, b] = el.dataset.t.split(',').map(Number);
+    return {el, a: a * 1000, b: (b ?? 99) * 1000};
+  });
+  const chips = [...phone.querySelectorAll('[data-chip]')].map(el => {
+    const [a, b] = el.dataset.chip.split(',').map(Number); return {el, a: a*1000, b: b*1000};
+  });
+  const counters = [...phone.querySelectorAll('[data-count]')].map(el => {
+    const [from, to, start, dur, dec] = el.dataset.count.split(',').map(Number);
+    return {el, from, to, start: start*1000, dur: dur*1000, dec: dec || 0};
+  });
+  const bills = [...phone.querySelectorAll('[data-bill]')];
+  const bar = phone.querySelector('.progress');
+  let t0 = performance.now();
+  phone._restart = () => { t0 = performance.now(); };
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  function tick(now){
+    const t = (now - t0) % DUR;
+    for (const o of els) o.el.classList.toggle('on', t >= o.a && t < o.b);
+    for (const c of chips) c.el.classList.toggle('act', t >= c.a && t < c.b);
+    for (const c of counters) {
+      const p = Math.min(1, Math.max(0, (t - c.start) / c.dur));
+      c.el.textContent = fmt(c.from + (c.to - c.from) * ease(p), c.dec);
+    }
+    for (const b of bills) {
+      const on = t >= b.dataset.bill * 1000 && t < 3000;
+      b.style.opacity = on ? 1 : 0;
+      b.style.transform = on ? 'none' : 'translateY(-30px)';
+    }
+    phone.classList.toggle('ending', t >= 13500);
+    if (bar) bar.style.width = (t / DUR * 100) + '%';
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+document.querySelectorAll('[data-phone]').forEach(run);
+
+document.querySelectorAll('.card').forEach(card => {
+  card.querySelector('[data-replay]').addEventListener('click', () => card.querySelector('[data-phone]')._restart());
+  card.querySelector('[data-choose]').addEventListener('click', e => {
+    document.querySelectorAll('.card').forEach(c => { c.classList.remove('chosen'); c.querySelector('[data-choose]').textContent = 'Elegir este'; });
+    card.classList.add('chosen');
+    e.target.textContent = '✓ Elegido';
+  });
+});
+</script>
+</body>
+</html>

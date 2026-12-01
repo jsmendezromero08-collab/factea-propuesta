@@ -1,0 +1,4 @@
+.DS_Store
+# Videos de referencia de terceros: solo para uso interno
+referencias/*.mp4
+referencias/*.mov
