@@ -48,6 +48,22 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--page);color:var(--i
 .btn{flex:1;font:inherit;font-weight:700;font-size:14px;border-radius:12px;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn:hover{filter:brightness(.97)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.disabled{opacity:.4;pointer-events:none}
+.accept{max-width:1180px;margin:0 auto;padding:8px 24px 48px}
+.accept h2{font-size:clamp(28px,3.4vw,40px);font-weight:900;letter-spacing:-.03em;margin:14px 0 8px}
+.accept > p{color:var(--slate);font-size:16px;line-height:1.55;max-width:640px}
+.acc-box{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:16px;max-width:720px}
+.acc-row{display:flex;gap:12px;font-size:15px;line-height:1.5;flex-wrap:wrap}
+.acc-row b{min-width:120px}
+.acc-style{font-weight:800;color:var(--blue)}
+.acc-style.empty{font-weight:500;color:var(--slate)}
+.acc-check{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;cursor:pointer;padding:14px;border-radius:12px;background:var(--page)}
+.acc-check input{width:20px;height:20px;accent-color:var(--blue)}
+.acc-btns{display:flex;gap:10px;flex-wrap:wrap}
+.acc-btns .btn{flex:1;min-width:220px}
+.acc-note{font-size:13px;color:var(--slate)}
+.acc-done{display:none;font-weight:700;color:var(--green)}
 .foot{max-width:1180px;margin:0 auto;padding:0 24px 48px;color:var(--slate);font-size:13px;line-height:1.6}
 
 /* ---------- phone frame ---------- */
@@ -471,6 +487,22 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--page);color:var(--i
 
 </main>
 
+<section class="accept" id="aceptar">
+  <span class="kicker">Paso 2 · Aceptar la propuesta</span>
+  <h2>¿Empezamos?</h2>
+  <p>Elige uno de los tres estilos con el botón “Elegir este”, marca la casilla y envíanos la aceptación. Se abrirá tu email o WhatsApp con el mensaje ya escrito.</p>
+  <div class="acc-box">
+    <div class="acc-row"><b>Estilo elegido</b><span id="acc-style" class="acc-style empty">Aún no has elegido ninguno</span></div>
+    <div class="acc-row"><b>Plan</b><span>20 videos al mes · 600 €/mes + IVA · sin permanencia</span></div>
+    <label class="acc-check"><input type="checkbox" id="acc-ok"> Acepto la propuesta de contenido para Factea</label>
+    <div class="acc-btns">
+      <a id="acc-mail" class="btn primary disabled" href="#">✉️ Enviar aceptación por email</a>
+      <a id="acc-wa" class="btn disabled" href="#" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+    </div>
+    <p class="acc-note" id="acc-note">Elige un estilo y marca la casilla para activar los botones.</p>
+  </div>
+</section>
+
 <p class="foot">Las previews son maquetas animadas para elegir dirección visual: los videos finales se producen con ilustración, voz en off IA y subtítulos. Cifras del ejemplo tomadas de la calculadora de facteaapp.com (contrato de 3 días); se validan con Factea antes de publicar.</p>
 
 <script>
@@ -529,12 +561,42 @@ function run(phone){
 }
 document.querySelectorAll('[data-phone]').forEach(run);
 
+const TO_EMAIL = 'jsmendezromero.08@gmail.com';
+const TO_WA = '34672237663';
+const PLAN = '20 videos al mes · 600 €/mes + IVA · sin permanencia';
+let chosen = null;
+const accStyle = document.getElementById('acc-style');
+const accOk = document.getElementById('acc-ok');
+const accMail = document.getElementById('acc-mail');
+const accWa = document.getElementById('acc-wa');
+const accNote = document.getElementById('acc-note');
+
+function updateAccept(){
+  if (chosen) { accStyle.textContent = chosen; accStyle.classList.remove('empty'); }
+  const ready = !!chosen && accOk.checked;
+  accMail.classList.toggle('disabled', !ready);
+  accWa.classList.toggle('disabled', !ready);
+  accNote.textContent = ready
+    ? 'Listo: pulsa uno de los dos botones y envía el mensaje.'
+    : (!chosen ? 'Elige un estilo y marca la casilla para activar los botones.' : 'Marca la casilla para activar los botones.');
+  if (!ready) return;
+  const subject = `Factea acepta la propuesta · ${chosen}`;
+  const body = `Hola Juan,\n\nAceptamos la propuesta de contenido para las redes de Factea.\n\nEstilo elegido: ${chosen}\nPlan: ${PLAN}\n\n¡Empezamos!\n\nEquipo Factea`;
+  accMail.href = `mailto:${TO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  accWa.href = `https://wa.me/${TO_WA}?text=${encodeURIComponent(`✅ ${subject}\n\nEstilo elegido: ${chosen}\nPlan: ${PLAN}\n\n¡Empezamos!`)}`;
+}
+accOk.addEventListener('change', updateAccept);
+
 document.querySelectorAll('.card').forEach(card => {
+  const name = card.querySelector('.num').textContent + ' · ' + card.querySelector('h2').textContent;
   card.querySelector('[data-replay]').addEventListener('click', () => card.querySelector('[data-phone]')._restart());
   card.querySelector('[data-choose]').addEventListener('click', e => {
     document.querySelectorAll('.card').forEach(c => { c.classList.remove('chosen'); c.querySelector('[data-choose]').textContent = 'Elegir este'; });
     card.classList.add('chosen');
     e.target.textContent = '✓ Elegido';
+    chosen = name;
+    updateAccept();
+    setTimeout(() => document.getElementById('aceptar').scrollIntoView({behavior: 'smooth', block: 'start'}), 350);
   });
 });
 </script>
