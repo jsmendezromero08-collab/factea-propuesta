@@ -14,7 +14,22 @@ html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--light);-webkit-font-smoothing:antialiased;line-height:1.5}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-section{padding:72px 0}
+html{scroll-snap-type:y mandatory}
+section{min-height:100vh;min-height:100svh;padding:72px 0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center}
+section:nth-of-type(even):not(.dark):not(.accent){background:var(--paper)}
+section .wrap{width:100%}
+section .wrap > *{transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.js section:not(.in) .wrap > *{opacity:0;transform:translateY(24px)}
+section.in .wrap > *:nth-child(2){transition-delay:.08s}
+section.in .wrap > *:nth-child(3){transition-delay:.16s}
+section.in .wrap > *:nth-child(4){transition-delay:.24s}
+section.in .wrap > *:nth-child(5){transition-delay:.32s}
+.pager{position:fixed;right:18px;bottom:18px;z-index:10;display:flex;align-items:center;gap:6px;background:rgba(15,23,43,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f1f4f9;border-radius:999px;padding:6px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;box-shadow:0 8px 24px -8px rgba(15,23,43,.5)}
+.pager button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:16px;cursor:pointer}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager span{min-width:58px;text-align:center}
+.endnote{margin-top:48px;font-size:13px;color:#8a96ad}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.js section:not(.in) .wrap > *{opacity:1;transform:none}}
 section.dark{background:var(--ink);color:#f1f4f9}
 section.accent{background:var(--blue);color:#f6f8fb}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
@@ -110,7 +125,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">02 · La oportunidad</p>
     <h2>Miles de creativos tienen trabajos puntuales y nadie les explica cómo facturarlos</h2>
@@ -122,7 +137,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">03 · A quién hablamos</p>
     <h2>Cinco perfiles, un mismo problema</h2>
@@ -136,7 +151,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">04 · De qué hablamos</p>
     <h2>Un pilar de contenido para cada día</h2>
@@ -151,7 +166,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">05 · Ejemplos de ganchos</p>
     <h2>Los primeros 2 segundos deciden el video</h2>
@@ -195,7 +210,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">08 · Cómo trabajamos</p>
     <h2>Una semana de trabajo</h2>
@@ -209,7 +224,7 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
   </div>
 </section>
 
-<section style="padding-top:0">
+<section>
   <div class="wrap">
     <p class="eyebrow">09 · Cómo medimos</p>
     <h2>El éxito se mide en conversaciones</h2>
@@ -259,9 +274,41 @@ footer{padding:28px 0 48px;font-size:13px;color:#8a96ad}
       <a class="btn" href="estilos-video-factea.html#aceptar">Empezamos →</a>
       <a class="btn ghost" href="estilos-video-factea.html">Ver los estilos</a>
     </div>
+    <p class="endnote">Propuesta de contenido para Factea · developer.ia · Diciembre 2026</p>
   </div>
 </section>
 
-<footer><div class="wrap">Propuesta de contenido para Factea · developer.ia · Diciembre 2026</div></footer>
+<nav class="pager" aria-label="Diapositivas">
+  <button type="button" id="prev" aria-label="Anterior">↑</button>
+  <span id="count">01 / 13</span>
+  <button type="button" id="next" aria-label="Siguiente">↓</button>
+</nav>
+
+<script>
+document.documentElement.classList.add('js');
+const secs = [...document.querySelectorAll('section')];
+const total = secs.length;
+const pad = n => String(n).padStart(2, '0');
+const count = document.getElementById('count');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+let cur = 0;
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      cur = secs.indexOf(e.target);
+      count.textContent = pad(cur + 1) + ' / ' + pad(total);
+      prev.disabled = cur === 0;
+      next.disabled = cur === total - 1;
+    }
+  });
+}, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
+secs.forEach(s => io.observe(s));
+const go = i => secs[Math.max(0, Math.min(total - 1, i))].scrollIntoView({behavior: 'smooth'});
+prev.addEventListener('click', () => go(cur - 1));
+next.addEventListener('click', () => go(cur + 1));
+secs[0].classList.add('in');
+</script>
 </body>
 </html>
